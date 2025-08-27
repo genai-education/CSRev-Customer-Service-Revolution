@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutorial System Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .test-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+        }
+        
+        .test-button {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            margin: 8px;
+            transition: background 0.2s;
+        }
+        
+        .test-button:hover {
+            background: #4338ca;
+        }
+        
+        .test-button.secondary {
+            background: #6b7280;
+        }
+        
+        .test-button.secondary:hover {
+            background: #4b5563;
+        }
+        
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .test-result.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        
+        .test-result.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        
+        .test-result.info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-indicator.success {
+            background: #10b981;
+        }
+        
+        .status-indicator.error {
+            background: #ef4444;
+        }
+        
+        .status-indicator.warning {
+            background: #f59e0b;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="test-header">
+            <h1>🧪 Tutorial System Test Suite</h1>
+            <p>Test the tutorial system functionality and compatibility</p>
+        </div>
+
+        <div class="test-section">
+            <h3>📋 Tutorial State Tests</h3>
+            <button class="test-button" onclick="testTutorialStatus()">Check Tutorial Status</button>
+            <button class="test-button" onclick="clearTutorialData()">Clear Tutorial Data</button>
+            <button class="test-button" onclick="simulateFirstTimeUser()">Simulate First-Time User</button>
+            <div id="tutorialStatusResults"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🎯 Tutorial Control Tests</h3>
+            <button class="test-button" onclick="startTutorial()">Start Tutorial</button>
+            <button class="test-button" onclick="skipTutorial()">Skip Tutorial</button>
+            <button class="test-button" onclick="restartTutorial()">Restart Tutorial</button>
+            <div id="tutorialControlResults"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>💾 LocalStorage Tests</h3>
+            <button class="test-button" onclick="testLocalStorage()">Test LocalStorage</button>
+            <button class="test-button secondary" onclick="clearAllData()">Clear All Data</button>
+            <div id="localStorageResults"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🔧 Compatibility Tests</h3>
+            <button class="test-button" onclick="testExistingFeatures()">Test Existing Features</button>
+            <button class="test-button" onclick="testThemeToggle()">Test Theme Toggle</button>
+            <div id="compatibilityResults"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>📊 Test Results Summary</h3>
+            <div id="testSummary"></div>
+        </div>
+    </div>
+
+    <script>
+        let testResults = [];
+
+        function addTestResult(testName, status, message) {
+            const result = { testName, status, message, timestamp: new Date() };
+            testResults.push(result);
+            updateTestSummary();
+        }
+
+        function updateTestSummary() {
+            const summary = document.getElementById('testSummary');
+            const passed = testResults.filter(r => r.status === 'success').length;
+            const failed = testResults.filter(r => r.status === 'error').length;
+            const warnings = testResults.filter(r => r.status === 'warning').length;
+            
+            summary.innerHTML = `
+                <div class="test-result info">
+                    <strong>Test Summary:</strong><br>
+                    <span class="status-indicator success"></span>Passed: ${passed}<br>
+                    <span class="status-indicator error"></span>Failed: ${failed}<br>
+                    <span class="status-indicator warning"></span>Warnings: ${warnings}<br>
+                    Total Tests: ${testResults.length}
+                </div>
+            `;
+        }
+
+        function displayResult(containerId, status, message) {
+            const container = document.getElementById(containerId);
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `test-result ${status}`;
+            resultDiv.innerHTML = `<span class="status-indicator ${status}"></span>${message}`;
+            container.appendChild(resultDiv);
+        }
+
+        function testTutorialStatus() {
+            const container = document.getElementById('tutorialStatusResults');
+            container.innerHTML = '';
+            
+            try {
+                const userPreferences = JSON.parse(localStorage.getItem('userPreferences') || '{}');
+                const tutorialCompleted = userPreferences.tutorialCompleted || false;
+                
+                displayResult('tutorialStatusResults', 'info', `Tutorial completed status: ${tutorialCompleted}`);
+                addTestResult('Tutorial Status Check', 'success', `Status retrieved: ${tutorialCompleted}`);
+                
+                if (window.tutorialManager) {
+                    displayResult('tutorialStatusResults', 'success', 'Tutorial manager is available');
+                    addTestResult('Tutorial Manager', 'success', 'Tutorial manager instance found');
+                } else {
+                    displayResult('tutorialStatusResults', 'error', 'Tutorial manager not found');
+                    addTestResult('Tutorial Manager', 'error', 'Tutorial manager instance not found');
+                }
+            } catch (error) {
+                displayResult('tutorialStatusResults', 'error', `Error: ${error.message}`);
+                addTestResult('Tutorial Status Check', 'error', error.message);
+            }
+        }
+
+        function clearTutorialData() {
+            const container = document.getElementById('tutorialStatusResults');
+            
+            try {
+                const userPreferences = JSON.parse(localStorage.getItem('userPreferences') || '{}');
+                userPreferences.tutorialCompleted = false;
+                localStorage.setItem('userPreferences', JSON.stringify(userPreferences));
+                
+                displayResult('tutorialStatusResults', 'success', 'Tutorial data cleared');
+                addTestResult('Clear Tutorial Data', 'success', 'Tutorial completion status reset');
+            } catch (error) {
+                displayResult('tutorialStatusResults', 'error', `Error: ${error.message}`);
+                addTestResult('Clear Tutorial Data', 'error', error.message);
+            }
+        }
+
+        function simulateFirstTimeUser() {
+            const container = document.getElementById('tutorialStatusResults');
+            
+            try {
+                // Clear all user data to simulate first-time user
+                localStorage.removeItem('userPreferences');
+                localStorage.removeItem('generatedPlaybooks');
+                localStorage.removeItem('userSettings');
+                localStorage.removeItem('customScenarios');
+                
+                displayResult('tutorialStatusResults', 'success', 'Simulated first-time user state');
+                addTestResult('Simulate First-Time User', 'success', 'All user data cleared');
+            } catch (error) {
+                displayResult('tutorialStatusResults', 'error', `Error: ${error.message}`);
+                addTestResult('Simulate First-Time User', 'error', error.message);
+            }
+        }
+
+        function startTutorial() {
+            const container = document.getElementById('tutorialControlResults');
+            container.innerHTML = '';
+            
+            try {
+                if (window.tutorialManager) {
+                    window.tutorialManager.restartTutorial();
+                    displayResult('tutorialControlResults', 'success', 'Tutorial started');
+                    addTestResult('Start Tutorial', 'success', 'Tutorial initiated successfully');
+                } else {
+                    displayResult('tutorialControlResults', 'error', 'Tutorial manager not available');
+                    addTestResult('Start Tutorial', 'error', 'Tutorial manager not found');
+                }
+            } catch (error) {
+                displayResult('tutorialControlResults', 'error', `Error: ${error.message}`);
+                addTestResult('Start Tutorial', 'error', error.message);
+            }
+        }
+
+        function skipTutorial() {
+            const container = document.getElementById('tutorialControlResults');
+            
+            try {
+                if (window.tutorialManager && window.tutorialManager.isActive) {
+                    window.tutorialManager.skipTutorial();
+                    displayResult('tutorialControlResults', 'success', 'Tutorial skipped');
+                    addTestResult('Skip Tutorial', 'success', 'Tutorial skipped successfully');
+                } else {
+                    displayResult('tutorialControlResults', 'warning', 'No active tutorial to skip');
+                    addTestResult('Skip Tutorial', 'warning', 'No active tutorial');
+                }
+            } catch (error) {
+                displayResult('tutorialControlResults', 'error', `Error: ${error.message}`);
+                addTestResult('Skip Tutorial', 'error', error.message);
+            }
+        }
+
+        function restartTutorial() {
+            const container = document.getElementById('tutorialControlResults');
+            
+            try {
+                if (window.tutorialManager) {
+                    window.tutorialManager.restartTutorial();
+                    displayResult('tutorialControlResults', 'success', 'Tutorial restarted');
+                    addTestResult('Restart Tutorial', 'success', 'Tutorial restarted successfully');
+                } else {
+                    displayResult('tutorialControlResults', 'error', 'Tutorial manager not available');
+                    addTestResult('Restart Tutorial', 'error', 'Tutorial manager not found');
+                }
+            } catch (error) {
+                displayResult('tutorialControlResults', 'error', `Error: ${error.message}`);
+                addTestResult('Restart Tutorial', 'error', error.message);
+            }
+        }
+
+        function testLocalStorage() {
+            const container = document.getElementById('localStorageResults');
+            container.innerHTML = '';
+            
+            try {
+                // Test localStorage availability
+                localStorage.setItem('test', 'value');
+                const testValue = localStorage.getItem('test');
+                localStorage.removeItem('test');
+                
+                if (testValue === 'value') {
+                    displayResult('localStorageResults', 'success', 'LocalStorage is working');
+                    addTestResult('LocalStorage Test', 'success', 'LocalStorage read/write successful');
+                } else {
+                    displayResult('localStorageResults', 'error', 'LocalStorage test failed');
+                    addTestResult('LocalStorage Test', 'error', 'LocalStorage read/write failed');
+                }
+                
+                // Check existing data
+                const keys = ['userPreferences', 'theme', 'userSettings', 'customScenarios', 'generatedPlaybooks'];
+                keys.forEach(key => {
+                    const value = localStorage.getItem(key);
+                    const status = value ? 'info' : 'warning';
+                    const message = value ? `${key}: Found` : `${key}: Not found`;
+                    displayResult('localStorageResults', status, message);
+                });
+                
+            } catch (error) {
+                displayResult('localStorageResults', 'error', `LocalStorage error: ${error.message}`);
+                addTestResult('LocalStorage Test', 'error', error.message);
+            }
+        }
+
+        function clearAllData() {
+            const container = document.getElementById('localStorageResults');
+            
+            try {
+                localStorage.clear();
+                displayResult('localStorageResults', 'success', 'All localStorage data cleared');
+                addTestResult('Clear All Data', 'success', 'All localStorage data cleared');
+            } catch (error) {
+                displayResult('localStorageResults', 'error', `Error: ${error.message}`);
+                addTestResult('Clear All Data', 'error', error.message);
+            }
+        }
+
+        function testExistingFeatures() {
+            const container = document.getElementById('compatibilityResults');
+            container.innerHTML = '';
+            
+            try {
+                // Test if main application elements exist
+                const elements = [
+                    { id: 'scenario', name: 'Scenario selector' },
+                    { id: 'empathySlider', name: 'Empathy slider' },
+                    { id: 'urgencySlider', name: 'Urgency slider' },
+                    { id: 'generateBtn', name: 'Generate button' },
+                    { class: 'mode-tab-btn', name: 'Mode tabs' },
+                    { class: 'tab-btn', name: 'Response tabs' }
+                ];
+                
+                elements.forEach(element => {
+                    const el = element.id ? 
+                        document.getElementById(element.id) : 
+                        document.querySelector(`.${element.class}`);
+                    
+                    const status = el ? 'success' : 'error';
+                    const message = `${element.name}: ${el ? 'Found' : 'Missing'}`;
+                    displayResult('compatibilityResults', status, message);
+                    addTestResult(`Element Check: ${element.name}`, status, message);
+                });
+                
+            } catch (error) {
+                displayResult('compatibilityResults', 'error', `Error: ${error.message}`);
+                addTestResult('Existing Features Test', 'error', error.message);
+            }
+        }
+
+        function testThemeToggle() {
+            const container = document.getElementById('compatibilityResults');
+            
+            try {
+                const themeToggle = document.querySelector('.theme-toggle');
+                if (themeToggle) {
+                    const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+                    themeToggle.click();
+                    
+                    setTimeout(() => {
+                        const newTheme = document.documentElement.getAttribute('data-theme') || 'light';
+                        if (newTheme !== currentTheme) {
+                            displayResult('compatibilityResults', 'success', `Theme toggle working: ${currentTheme} → ${newTheme}`);
+                            addTestResult('Theme Toggle', 'success', `Theme changed from ${currentTheme} to ${newTheme}`);
+                        } else {
+                            displayResult('compatibilityResults', 'error', 'Theme toggle not working');
+                            addTestResult('Theme Toggle', 'error', 'Theme did not change');
+                        }
+                    }, 100);
+                } else {
+                    displayResult('compatibilityResults', 'error', 'Theme toggle button not found');
+                    addTestResult('Theme Toggle', 'error', 'Theme toggle button not found');
+                }
+            } catch (error) {
+                displayResult('compatibilityResults', 'error', `Error: ${error.message}`);
+                addTestResult('Theme Toggle', 'error', error.message);
+            }
+        }
+
+        // Initialize test page
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Tutorial test page loaded');
+            
+            // Check if we're in the main application context
+            if (window.location.pathname.includes('index.html')) {
+                displayResult('testSummary', 'info', 'Running in main application context');
+            } else {
+                displayResult('testSummary', 'warning', 'Running in test page context - some tests may not work');
+            }
+        });
+    </script>
+</body>
+</html>

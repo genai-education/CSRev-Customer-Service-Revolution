@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clear Storage - Tutorial Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+            display: block;
+            width: 100%;
+        }
+        .button:hover {
+            background: #0056b3;
+        }
+        .button.danger {
+            background: #dc3545;
+        }
+        .button.danger:hover {
+            background: #c82333;
+        }
+        .button.success {
+            background: #28a745;
+        }
+        .button.success:hover {
+            background: #218838;
+        }
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧹 Clear Storage for Tutorial Testing</h1>
+        <p>Use this page to clear localStorage and simulate a first-time user experience.</p>
+        
+        <div id="status" class="status info">
+            Ready to clear storage...
+        </div>
+        
+        <button class="button danger" onclick="clearAllStorage()">
+            🗑️ Clear All Storage (Simulate First-Time User)
+        </button>
+        
+        <button class="button" onclick="clearTutorialOnly()">
+            🎓 Clear Tutorial Status Only
+        </button>
+        
+        <button class="button" onclick="checkStorageStatus()">
+            📊 Check Current Storage Status
+        </button>
+        
+        <button class="button success" onclick="openMainApp()">
+            🚀 Open Main Application
+        </button>
+        
+        <div id="storageDetails" style="margin-top: 20px; font-family: monospace; font-size: 12px; background: #f8f9fa; padding: 15px; border-radius: 6px; display: none;">
+            <h4>Storage Details:</h4>
+            <div id="storageContent"></div>
+        </div>
+    </div>
+
+    <script>
+        function updateStatus(message, type = 'info') {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+
+        function clearAllStorage() {
+            try {
+                localStorage.clear();
+                updateStatus('✅ All localStorage cleared! You are now a first-time user.', 'success');
+                setTimeout(() => {
+                    checkStorageStatus();
+                }, 500);
+            } catch (error) {
+                updateStatus('❌ Error clearing storage: ' + error.message, 'warning');
+            }
+        }
+
+        function clearTutorialOnly() {
+            try {
+                const userPreferences = JSON.parse(localStorage.getItem('userPreferences') || '{}');
+                userPreferences.tutorialCompleted = false;
+                localStorage.setItem('userPreferences', JSON.stringify(userPreferences));
+                updateStatus('✅ Tutorial status cleared! Tutorial will show on next visit.', 'success');
+                setTimeout(() => {
+                    checkStorageStatus();
+                }, 500);
+            } catch (error) {
+                updateStatus('❌ Error clearing tutorial status: ' + error.message, 'warning');
+            }
+        }
+
+        function checkStorageStatus() {
+            try {
+                const keys = Object.keys(localStorage);
+                const storageDetails = document.getElementById('storageDetails');
+                const storageContent = document.getElementById('storageContent');
+                
+                if (keys.length === 0) {
+                    updateStatus('📭 Storage is empty - you are a first-time user!', 'success');
+                    storageDetails.style.display = 'none';
+                } else {
+                    updateStatus(`📦 Found ${keys.length} items in storage`, 'info');
+                    
+                    let content = '';
+                    keys.forEach(key => {
+                        const value = localStorage.getItem(key);
+                        const truncatedValue = value.length > 100 ? value.substring(0, 100) + '...' : value;
+                        content += `<strong>${key}:</strong> ${truncatedValue}<br><br>`;
+                    });
+                    
+                    storageContent.innerHTML = content;
+                    storageDetails.style.display = 'block';
+                }
+                
+                // Check tutorial status specifically
+                const userPreferences = JSON.parse(localStorage.getItem('userPreferences') || '{}');
+                const tutorialCompleted = userPreferences.tutorialCompleted || false;
+                
+                if (tutorialCompleted) {
+                    updateStatus(updateStatus.textContent + ' (Tutorial completed)', 'warning');
+                } else {
+                    updateStatus(updateStatus.textContent + ' (Tutorial will show)', 'success');
+                }
+                
+            } catch (error) {
+                updateStatus('❌ Error checking storage: ' + error.message, 'warning');
+            }
+        }
+
+        function openMainApp() {
+            window.open('index.html', '_blank');
+            updateStatus('🚀 Opening main application in new tab...', 'info');
+        }
+
+        // Check status on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            checkStorageStatus();
+        });
+    </script>
+</body>
+</html>

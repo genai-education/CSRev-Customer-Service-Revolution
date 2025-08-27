@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSRev App Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-result { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .success { background-color: #d4edda; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; border: 1px solid #f5c6cb; }
+        .warning { background-color: #fff3cd; border: 1px solid #ffeaa7; }
+        iframe { width: 100%; height: 600px; border: 1px solid #ccc; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>🎯 CSRev Application Test</h1>
+    
+    <div id="testResults"></div>
+    
+    <h2>📱 Application Preview</h2>
+    <iframe src="index.html" id="appFrame"></iframe>
+    
+    <script>
+        const testResults = document.getElementById('testResults');
+        
+        function addTestResult(testName, passed, details = '') {
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `test-result ${passed ? 'success' : 'error'}`;
+            resultDiv.innerHTML = `
+                <strong>${testName}</strong> - ${passed ? '✅ PASS' : '❌ FAIL'}
+                ${details ? `<br><small>${details}</small>` : ''}
+            `;
+            testResults.appendChild(resultDiv);
+        }
+        
+        // Test 1: Check if main page loads
+        fetch('index.html')
+            .then(response => {
+                addTestResult('Main Page Loading', response.ok, `Status: ${response.status}`);
+                return response.text();
+            })
+            .then(html => {
+                const hasScript = html.includes('script-enhanced-working.js');
+                addTestResult('Enhanced Script Reference', hasScript, hasScript ? 'Found' : 'Missing');
+                
+                const hasCSS = html.includes('styles.css');
+                addTestResult('CSS Reference', hasCSS, hasCSS ? 'Found' : 'Missing');
+                
+                const hasEnhancedHeader = html.includes('enhanced-header');
+                addTestResult('Enhanced UI Elements', hasEnhancedHeader, hasEnhancedHeader ? 'Found' : 'Missing');
+            })
+            .catch(error => {
+                addTestResult('Main Page Loading', false, `Error: ${error.message}`);
+            });
+        
+        // Test 2: Check if enhanced script loads
+        fetch('script-enhanced-working.js')
+            .then(response => {
+                addTestResult('Enhanced Script Loading', response.ok, `Status: ${response.status}`);
+                return response.text();
+            })
+            .then(script => {
+                const hasAppState = script.includes('appState');
+                addTestResult('App State Management', hasAppState, hasAppState ? 'Found' : 'Missing');
+                
+                const hasTemplates = script.includes('templates');
+                addTestResult('Template System', hasTemplates, hasTemplates ? 'Found' : 'Missing');
+                
+                const hasSuccessPlan = script.includes('generateSuccessPlan');
+                addTestResult('Success Plan Generation', hasSuccessPlan, hasSuccessPlan ? 'Found' : 'Missing');
+                
+                const hasAIEnhancement = script.includes('enhanceWithAI');
+                addTestResult('AI Enhancement', hasAIEnhancement, hasAIEnhancement ? 'Found' : 'Missing');
+                
+                const hasModals = script.includes('showModal');
+                addTestResult('Modal System', hasModals, hasModals ? 'Found' : 'Missing');
+                
+                const hasEventListeners = script.includes('setupEnhancedEventListeners');
+                addTestResult('Event Listeners', hasEventListeners, hasEventListeners ? 'Found' : 'Missing');
+            })
+            .catch(error => {
+                addTestResult('Enhanced Script Loading', false, `Error: ${error.message}`);
+            });
+        
+        // Test 3: Check if CSS loads
+        fetch('styles.css')
+            .then(response => {
+                addTestResult('CSS Loading', response.ok, `Status: ${response.status}`);
+                return response.text();
+            })
+            .then(css => {
+                const hasEnhancedStyles = css.includes('enhanced-app-container');
+                addTestResult('Enhanced Styles', hasEnhancedStyles, hasEnhancedStyles ? 'Found' : 'Missing');
+                
+                const hasDarkTheme = css.includes('data-theme="dark"');
+                addTestResult('Dark Theme Support', hasDarkTheme, hasDarkTheme ? 'Found' : 'Missing');
+                
+                const hasModalStyles = css.includes('.modal');
+                addTestResult('Modal Styles', hasModalStyles, hasModalStyles ? 'Found' : 'Missing');
+            })
+            .catch(error => {
+                addTestResult('CSS Loading', false, `Error: ${error.message}`);
+            });
+        
+        // Test 4: Check for specific functionality
+        fetch('script-enhanced-working.js')
+            .then(response => response.text())
+            .then(script => {
+                const tests = [
+                    { name: 'Outcome Templates', pattern: 'outcomeTemplates', found: script.includes('outcomeTemplates') },
+                    { name: 'Sequence Templates', pattern: 'sequenceTemplates', found: script.includes('sequenceTemplates') },
+                    { name: 'Enhanced Focus Types', pattern: 'enhancedValueFocus', found: script.includes('enhancedValueFocus') },
+                    { name: 'Value Templates', pattern: 'valueTemplates', found: script.includes('valueTemplates') },
+                    { name: 'Export Formats', pattern: 'exportFormats', found: script.includes('exportFormats') },
+                    { name: 'Icon Actions', pattern: 'iconActions', found: script.includes('iconActions') }
+                ];
+                
+                tests.forEach(test => {
+                    addTestResult(test.name, test.found, test.found ? 'Found' : 'Missing');
+                });
+            });
+        
+        // Test 5: Check for all required functions
+        fetch('script-enhanced-working.js')
+            .then(response => response.text())
+            .then(script => {
+                const requiredFunctions = [
+                    'generateSuccessPlan',
+                    'updateSuccessPlanDisplay',
+                    'switchOutputMode',
+                    'copySuccessPlan',
+                    'downloadSuccessPlan',
+                    'previewTimeline',
+                    'enhanceWithAI',
+                    'exportToGoogleDrive',
+                    'exportToS3',
+                    'addToGoogleCalendar',
+                    'showModal',
+                    'hideModal',
+                    'showNotification',
+                    'setupEnhancedEventListeners',
+                    'resetAll',
+                    'exportAll'
+                ];
+                
+                requiredFunctions.forEach(funcName => {
+                    const found = script.includes(`function ${funcName}`);
+                    addTestResult(`${funcName} Function`, found, found ? 'Found' : 'Missing');
+                });
+            });
+        
+        // Monitor iframe for errors
+        const iframe = document.getElementById('appFrame');
+        iframe.onload = function() {
+            try {
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                addTestResult('Iframe Load', true, 'Application loaded in iframe');
+            } catch (error) {
+                addTestResult('Iframe Load', false, `Error: ${error.message}`);
+            }
+        };
+        
+        // Overall test completion
+        setTimeout(() => {
+            const totalTests = testResults.children.length;
+            const passedTests = testResults.querySelectorAll('.success').length;
+            const failedTests = testResults.querySelectorAll('.error').length;
+            
+            const summaryDiv = document.createElement('div');
+            summaryDiv.className = `test-result ${failedTests === 0 ? 'success' : failedTests < totalTests * 0.2 ? 'warning' : 'error'}`;
+            summaryDiv.innerHTML = `
+                <strong>📊 Test Summary</strong><br>
+                Total Tests: ${totalTests}<br>
+                Passed: ${passedTests}<br>
+                Failed: ${failedTests}<br>
+                Success Rate: ${Math.round((passedTests / totalTests) * 100)}%
+            `;
+            testResults.appendChild(summaryDiv);
+        }, 3000);
+    </script>
+</body>
+</html> 

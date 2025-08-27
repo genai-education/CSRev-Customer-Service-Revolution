@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Debug Test Page</h1>
+    
+    <div class="test-section">
+        <h3>JavaScript Basic Test</h3>
+        <button class="test-button" onclick="testBasicJS()">Test Basic JavaScript</button>
+        <div id="basicJSResult"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>DOM Access Test</h3>
+        <button class="test-button" onclick="testDOMAccess()">Test DOM Access</button>
+        <div id="domResult"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>Event Listener Test</h3>
+        <button class="test-button" id="eventTestBtn">Test Event Listener</button>
+        <div id="eventResult"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>Application Elements Test</h3>
+        <button class="test-button" onclick="testAppElements()">Test App Elements</button>
+        <div id="appElementsResult"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>Script Loading Test</h3>
+        <button class="test-button" onclick="testScriptLoading()">Test Script Loading</button>
+        <div id="scriptResult"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>Console Errors</h3>
+        <button class="test-button" onclick="checkConsoleErrors()">Check Console</button>
+        <div id="consoleResult"></div>
+    </div>
+
+    <script>
+        // Store original console.error to capture errors
+        const originalConsoleError = console.error;
+        const consoleErrors = [];
+        
+        console.error = function(...args) {
+            consoleErrors.push(args.join(' '));
+            originalConsoleError.apply(console, args);
+        };
+
+        function displayResult(containerId, type, message) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `<div class="result ${type}">${message}</div>`;
+        }
+
+        function testBasicJS() {
+            try {
+                const test = 2 + 2;
+                if (test === 4) {
+                    displayResult('basicJSResult', 'success', '✅ Basic JavaScript working');
+                } else {
+                    displayResult('basicJSResult', 'error', '❌ Basic JavaScript failed');
+                }
+            } catch (error) {
+                displayResult('basicJSResult', 'error', `❌ Error: ${error.message}`);
+            }
+        }
+
+        function testDOMAccess() {
+            try {
+                const testDiv = document.createElement('div');
+                testDiv.textContent = 'Test';
+                document.body.appendChild(testDiv);
+                const found = document.body.contains(testDiv);
+                document.body.removeChild(testDiv);
+                
+                if (found) {
+                    displayResult('domResult', 'success', '✅ DOM manipulation working');
+                } else {
+                    displayResult('domResult', 'error', '❌ DOM manipulation failed');
+                }
+            } catch (error) {
+                displayResult('domResult', 'error', `❌ Error: ${error.message}`);
+            }
+        }
+
+        function testAppElements() {
+            try {
+                // Try to access main app elements
+                const elements = [
+                    'scenario',
+                    'empathySlider',
+                    'urgencySlider',
+                    'generateBtn'
+                ];
+                
+                let results = [];
+                elements.forEach(id => {
+                    const element = document.getElementById(id);
+                    results.push(`${id}: ${element ? '✅ Found' : '❌ Missing'}`);
+                });
+                
+                displayResult('appElementsResult', 'info', results.join('<br>'));
+            } catch (error) {
+                displayResult('appElementsResult', 'error', `❌ Error: ${error.message}`);
+            }
+        }
+
+        function testScriptLoading() {
+            try {
+                // Check if main classes are available
+                const checks = [
+                    { name: 'PlaybookGenerator', exists: typeof PlaybookGenerator !== 'undefined' },
+                    { name: 'TutorialManager', exists: typeof TutorialManager !== 'undefined' },
+                    { name: 'DynamicContentBuilder', exists: typeof DynamicContentBuilder !== 'undefined' },
+                    { name: 'window.playbookGenerator', exists: typeof window.playbookGenerator !== 'undefined' },
+                    { name: 'window.tutorialManager', exists: typeof window.tutorialManager !== 'undefined' }
+                ];
+                
+                let results = checks.map(check => 
+                    `${check.name}: ${check.exists ? '✅ Available' : '❌ Missing'}`
+                );
+                
+                displayResult('scriptResult', 'info', results.join('<br>'));
+            } catch (error) {
+                displayResult('scriptResult', 'error', `❌ Error: ${error.message}`);
+            }
+        }
+
+        function checkConsoleErrors() {
+            try {
+                if (consoleErrors.length === 0) {
+                    displayResult('consoleResult', 'success', '✅ No console errors detected');
+                } else {
+                    const errorList = consoleErrors.map(err => `• ${err}`).join('<br>');
+                    displayResult('consoleResult', 'error', `❌ Console errors found:<br>${errorList}`);
+                }
+            } catch (error) {
+                displayResult('consoleResult', 'error', `❌ Error checking console: ${error.message}`);
+            }
+        }
+
+        // Set up event listener test
+        document.addEventListener('DOMContentLoaded', () => {
+            const eventTestBtn = document.getElementById('eventTestBtn');
+            if (eventTestBtn) {
+                eventTestBtn.addEventListener('click', () => {
+                    displayResult('eventResult', 'success', '✅ Event listeners working');
+                });
+            }
+            
+            // Auto-run basic tests
+            setTimeout(() => {
+                testBasicJS();
+                testDOMAccess();
+                testScriptLoading();
+                checkConsoleErrors();
+            }, 500);
+        });
+
+        // Test if we can access the main application
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                testAppElements();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

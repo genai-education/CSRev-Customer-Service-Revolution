@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minimal Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin: 20px 0;
+        }
+        .form-select, .form-slider {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .result {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Minimal Application Test</h1>
+    
+    <div class="form-group">
+        <label>Scenario:</label>
+        <select id="scenario" class="form-select">
+            <option value="">Select scenario...</option>
+            <option value="test1">Test Scenario 1</option>
+            <option value="test2">Test Scenario 2</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Empathy Level: <span id="empathyValue">5</span></label>
+        <input type="range" id="empathySlider" class="form-slider" min="1" max="10" value="5">
+    </div>
+
+    <div class="form-group">
+        <label>Urgency Level: <span id="urgencyValue">5</span></label>
+        <input type="range" id="urgencySlider" class="form-slider" min="1" max="10" value="5">
+    </div>
+
+    <div class="form-group">
+        <button id="generateBtn" class="test-button">Generate Test</button>
+    </div>
+
+    <div class="form-group">
+        <button id="helpBtn" class="test-button">❓ Help</button>
+        <button class="test-button theme-toggle">🌙 Theme</button>
+    </div>
+
+    <div id="result" class="result">
+        <p>Test results will appear here...</p>
+    </div>
+
+    <script>
+        console.log('Script starting...');
+
+        class MinimalPlaybookGenerator {
+            constructor() {
+                console.log('MinimalPlaybookGenerator constructor called');
+                this.selectedScenario = '';
+                this.empathyLevel = 5;
+                this.urgencyLevel = 5;
+                this.init();
+            }
+
+            init() {
+                console.log('MinimalPlaybookGenerator init called');
+                this.setupEventListeners();
+                this.updateSliderValues();
+            }
+
+            setupEventListeners() {
+                console.log('Setting up event listeners...');
+                
+                // Scenario selector
+                const scenarioSelect = document.getElementById('scenario');
+                if (scenarioSelect) {
+                    console.log('Scenario select found, adding listener');
+                    scenarioSelect.addEventListener('change', (e) => {
+                        console.log('Scenario changed to:', e.target.value);
+                        this.selectedScenario = e.target.value;
+                        this.updateResult('Scenario changed to: ' + e.target.value);
+                    });
+                } else {
+                    console.error('Scenario select not found!');
+                }
+
+                // Empathy slider
+                const empathySlider = document.getElementById('empathySlider');
+                if (empathySlider) {
+                    console.log('Empathy slider found, adding listener');
+                    empathySlider.addEventListener('input', (e) => {
+                        console.log('Empathy changed to:', e.target.value);
+                        this.empathyLevel = parseInt(e.target.value);
+                        this.updateSliderValues();
+                        this.updateResult('Empathy level: ' + this.empathyLevel);
+                    });
+                } else {
+                    console.error('Empathy slider not found!');
+                }
+
+                // Urgency slider
+                const urgencySlider = document.getElementById('urgencySlider');
+                if (urgencySlider) {
+                    console.log('Urgency slider found, adding listener');
+                    urgencySlider.addEventListener('input', (e) => {
+                        console.log('Urgency changed to:', e.target.value);
+                        this.urgencyLevel = parseInt(e.target.value);
+                        this.updateSliderValues();
+                        this.updateResult('Urgency level: ' + this.urgencyLevel);
+                    });
+                } else {
+                    console.error('Urgency slider not found!');
+                }
+
+                // Generate button
+                const generateBtn = document.getElementById('generateBtn');
+                if (generateBtn) {
+                    console.log('Generate button found, adding listener');
+                    generateBtn.addEventListener('click', () => {
+                        console.log('Generate button clicked');
+                        this.generateTest();
+                    });
+                } else {
+                    console.error('Generate button not found!');
+                }
+
+                // Help button
+                const helpBtn = document.getElementById('helpBtn');
+                if (helpBtn) {
+                    console.log('Help button found, adding listener');
+                    helpBtn.addEventListener('click', () => {
+                        console.log('Help button clicked');
+                        this.updateResult('Help button clicked - Tutorial would start here');
+                    });
+                } else {
+                    console.error('Help button not found!');
+                }
+
+                // Theme toggle
+                const themeToggle = document.querySelector('.theme-toggle');
+                if (themeToggle) {
+                    console.log('Theme toggle found, adding listener');
+                    themeToggle.addEventListener('click', () => {
+                        console.log('Theme toggle clicked');
+                        this.updateResult('Theme toggle clicked');
+                    });
+                } else {
+                    console.error('Theme toggle not found!');
+                }
+            }
+
+            updateSliderValues() {
+                const empathyValue = document.getElementById('empathyValue');
+                const urgencyValue = document.getElementById('urgencyValue');
+                
+                if (empathyValue) empathyValue.textContent = this.empathyLevel;
+                if (urgencyValue) urgencyValue.textContent = this.urgencyLevel;
+            }
+
+            generateTest() {
+                this.updateResult(`
+                    <strong>Test Generation Complete!</strong><br>
+                    Scenario: ${this.selectedScenario || 'None selected'}<br>
+                    Empathy: ${this.empathyLevel}/10<br>
+                    Urgency: ${this.urgencyLevel}/10<br>
+                    Time: ${new Date().toLocaleTimeString()}
+                `);
+            }
+
+            updateResult(message) {
+                const result = document.getElementById('result');
+                if (result) {
+                    result.innerHTML = `<p>${message}</p>`;
+                }
+            }
+        }
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM Content Loaded');
+            try {
+                window.minimalApp = new MinimalPlaybookGenerator();
+                console.log('MinimalPlaybookGenerator initialized successfully');
+            } catch (error) {
+                console.error('Error initializing MinimalPlaybookGenerator:', error);
+            }
+        });
+
+        // Also try window.onload as backup
+        window.addEventListener('load', () => {
+            console.log('Window loaded');
+            if (!window.minimalApp) {
+                console.log('Trying to initialize from window.load...');
+                try {
+                    window.minimalApp = new MinimalPlaybookGenerator();
+                } catch (error) {
+                    console.error('Error in window.load initialization:', error);
+                }
+            }
+        });
+
+        console.log('Script loaded completely');
+    </script>
+</body>
+</html>

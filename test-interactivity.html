@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactivity Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .test-button {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            margin: 8px;
+            transition: background 0.2s;
+        }
+        
+        .test-button:hover {
+            background: #4338ca;
+        }
+        
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .test-result.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        
+        .test-result.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        
+        .test-result.info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔧 Application Interactivity Test</h1>
+        <p>Test basic interactivity and JavaScript functionality</p>
+        
+        <div>
+            <h3>Basic JavaScript Test</h3>
+            <button class="test-button" onclick="testBasicJS()">Test Basic JS</button>
+            <div id="basicJSResult"></div>
+        </div>
+        
+        <div>
+            <h3>DOM Manipulation Test</h3>
+            <button class="test-button" onclick="testDOMManipulation()">Test DOM</button>
+            <div id="domResult"></div>
+        </div>
+        
+        <div>
+            <h3>Event Listener Test</h3>
+            <button class="test-button" id="eventTestBtn">Test Event Listeners</button>
+            <div id="eventResult"></div>
+        </div>
+        
+        <div>
+            <h3>LocalStorage Test</h3>
+            <button class="test-button" onclick="testLocalStorage()">Test LocalStorage</button>
+            <div id="localStorageResult"></div>
+        </div>
+        
+        <div>
+            <h3>Application Elements Test</h3>
+            <button class="test-button" onclick="testAppElements()">Test App Elements</button>
+            <div id="appElementsResult"></div>
+        </div>
+        
+        <div>
+            <h3>Open Main Application</h3>
+            <button class="test-button" onclick="openMainApp()">Open Main App</button>
+            <div id="mainAppResult"></div>
+        </div>
+    </div>
+
+    <script>
+        function displayResult(containerId, status, message) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `<div class="test-result ${status}">${message}</div>`;
+        }
+
+        function testBasicJS() {
+            try {
+                const testValue = 2 + 2;
+                if (testValue === 4) {
+                    displayResult('basicJSResult', 'success', '✅ Basic JavaScript is working');
+                } else {
+                    displayResult('basicJSResult', 'error', '❌ Basic JavaScript failed');
+                }
+            } catch (error) {
+                displayResult('basicJSResult', 'error', `❌ JavaScript error: ${error.message}`);
+            }
+        }
+
+        function testDOMManipulation() {
+            try {
+                const testDiv = document.createElement('div');
+                testDiv.textContent = 'Test element';
+                document.body.appendChild(testDiv);
+                
+                const found = document.body.contains(testDiv);
+                document.body.removeChild(testDiv);
+                
+                if (found) {
+                    displayResult('domResult', 'success', '✅ DOM manipulation is working');
+                } else {
+                    displayResult('domResult', 'error', '❌ DOM manipulation failed');
+                }
+            } catch (error) {
+                displayResult('domResult', 'error', `❌ DOM error: ${error.message}`);
+            }
+        }
+
+        function testLocalStorage() {
+            try {
+                localStorage.setItem('test', 'value');
+                const value = localStorage.getItem('test');
+                localStorage.removeItem('test');
+                
+                if (value === 'value') {
+                    displayResult('localStorageResult', 'success', '✅ LocalStorage is working');
+                } else {
+                    displayResult('localStorageResult', 'error', '❌ LocalStorage failed');
+                }
+            } catch (error) {
+                displayResult('localStorageResult', 'error', `❌ LocalStorage error: ${error.message}`);
+            }
+        }
+
+        function testAppElements() {
+            try {
+                // Test if we can access the main application iframe or window
+                const mainWindow = window.parent !== window ? window.parent : window;
+                
+                // Check for key elements that should exist in the main app
+                const elements = [
+                    'scenario',
+                    'empathySlider', 
+                    'urgencySlider',
+                    'generateBtn'
+                ];
+                
+                let foundElements = 0;
+                let totalElements = elements.length;
+                
+                elements.forEach(id => {
+                    const element = document.getElementById(id) || 
+                                  (mainWindow.document && mainWindow.document.getElementById(id));
+                    if (element) foundElements++;
+                });
+                
+                if (foundElements > 0) {
+                    displayResult('appElementsResult', 'success', 
+                        `✅ Found ${foundElements}/${totalElements} application elements`);
+                } else {
+                    displayResult('appElementsResult', 'info', 
+                        '⚠️ No application elements found (test page context)');
+                }
+            } catch (error) {
+                displayResult('appElementsResult', 'error', `❌ App elements test error: ${error.message}`);
+            }
+        }
+
+        function openMainApp() {
+            try {
+                window.open('index.html', '_blank');
+                displayResult('mainAppResult', 'success', '✅ Opening main application in new tab');
+            } catch (error) {
+                displayResult('mainAppResult', 'error', `❌ Failed to open main app: ${error.message}`);
+            }
+        }
+
+        // Set up event listener test
+        document.addEventListener('DOMContentLoaded', () => {
+            const eventTestBtn = document.getElementById('eventTestBtn');
+            if (eventTestBtn) {
+                eventTestBtn.addEventListener('click', () => {
+                    displayResult('eventResult', 'success', '✅ Event listeners are working');
+                });
+            }
+            
+            // Run initial tests
+            console.log('Interactivity test page loaded');
+            displayResult('basicJSResult', 'info', 'Click "Test Basic JS" to run test');
+            displayResult('domResult', 'info', 'Click "Test DOM" to run test');
+            displayResult('eventResult', 'info', 'Click "Test Event Listeners" to run test');
+            displayResult('localStorageResult', 'info', 'Click "Test LocalStorage" to run test');
+            displayResult('appElementsResult', 'info', 'Click "Test App Elements" to run test');
+            displayResult('mainAppResult', 'info', 'Click "Open Main App" to test');
+        });
+    </script>
+</body>
+</html>

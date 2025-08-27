@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSRev Functionality Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .warning { background-color: #fff3cd; border-color: #ffeaa7; }
+        button { margin: 5px; padding: 10px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🎯 CSRev Enhanced Functionality Test</h1>
+    
+    <div class="test-section">
+        <h2>📋 Test Results</h2>
+        <div id="testResults"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>🧪 Manual Tests</h2>
+        <button onclick="testBasicFunctionality()">Test Basic Functionality</button>
+        <button onclick="testSuccessPlan()">Test Success Plan</button>
+        <button onclick="testEnhancedFeatures()">Test Enhanced Features</button>
+        <button onclick="testTemplates()">Test Templates</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>📊 Test Output</h2>
+        <pre id="testOutput"></pre>
+    </div>
+
+    <script>
+        // Test results storage
+        let testResults = [];
+        
+        function logTest(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const result = `[${timestamp}] ${type.toUpperCase()}: ${message}`;
+            testResults.push(result);
+            
+            const output = document.getElementById('testOutput');
+            output.textContent = testResults.join('\n');
+            
+            console.log(result);
+        }
+        
+        function addTestResult(testName, passed, details = '') {
+            const resultsDiv = document.getElementById('testResults');
+            const resultClass = passed ? 'success' : 'error';
+            const status = passed ? '✅ PASS' : '❌ FAIL';
+            
+            const resultElement = document.createElement('div');
+            resultElement.className = `test-section ${resultClass}`;
+            resultElement.innerHTML = `
+                <strong>${testName}</strong> - ${status}
+                ${details ? `<br><small>${details}</small>` : ''}
+            `;
+            
+            resultsDiv.appendChild(resultElement);
+        }
+        
+        async function testBasicFunctionality() {
+            logTest('Starting basic functionality test...');
+            
+            // Test 1: Check if main script loads
+            try {
+                const response = await fetch('script-enhanced-working.js');
+                const scriptContent = await response.text();
+                const hasTemplates = scriptContent.includes('templates');
+                const hasAppState = scriptContent.includes('appState');
+                const hasOutcomeTemplates = scriptContent.includes('outcomeTemplates');
+                
+                addTestResult('Script Loading', true, 'Main script loads successfully');
+                addTestResult('Templates Available', hasTemplates, hasTemplates ? 'Templates found' : 'No templates found');
+                addTestResult('App State Available', hasAppState, hasAppState ? 'App state found' : 'No app state found');
+                addTestResult('Success Plan Templates', hasOutcomeTemplates, hasOutcomeTemplates ? 'Success plan templates found' : 'No success plan templates found');
+                
+                logTest('Basic functionality test completed');
+            } catch (error) {
+                addTestResult('Script Loading', false, `Error: ${error.message}`);
+                logTest(`Error in basic functionality test: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testSuccessPlan() {
+            logTest('Starting success plan test...');
+            
+            try {
+                const response = await fetch('script-enhanced-working.js');
+                const scriptContent = await response.text();
+                
+                // Check for success plan functions
+                const hasGenerateSuccessPlan = scriptContent.includes('function generateSuccessPlan');
+                const hasUpdateSuccessPlanDisplay = scriptContent.includes('function updateSuccessPlanDisplay');
+                const hasGenerateSequenceDisplay = scriptContent.includes('function generateSequenceDisplay');
+                const hasSequenceTemplates = scriptContent.includes('sequenceTemplates');
+                
+                addTestResult('Success Plan Generation', hasGenerateSuccessPlan, hasGenerateSuccessPlan ? 'Function found' : 'Function missing');
+                addTestResult('Success Plan Display', hasUpdateSuccessPlanDisplay, hasUpdateSuccessPlanDisplay ? 'Function found' : 'Function missing');
+                addTestResult('Sequence Display', hasGenerateSequenceDisplay, hasGenerateSequenceDisplay ? 'Function found' : 'Function missing');
+                addTestResult('Sequence Templates', hasSequenceTemplates, hasSequenceTemplates ? 'Templates found' : 'Templates missing');
+                
+                logTest('Success plan test completed');
+            } catch (error) {
+                addTestResult('Success Plan Test', false, `Error: ${error.message}`);
+                logTest(`Error in success plan test: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testEnhancedFeatures() {
+            logTest('Starting enhanced features test...');
+            
+            try {
+                const response = await fetch('script-enhanced-working.js');
+                const scriptContent = await response.text();
+                
+                // Check for enhanced features
+                const hasAIEnhancement = scriptContent.includes('enhanceWithAI');
+                const hasGoogleDrive = scriptContent.includes('GoogleDriveExporter');
+                const hasS3Export = scriptContent.includes('S3Exporter');
+                const hasCalendar = scriptContent.includes('GoogleCalendarIntegration');
+                const hasFocusTypes = scriptContent.includes('enhancedValueFocus');
+                const hasModals = scriptContent.includes('showModal');
+                
+                addTestResult('AI Enhancement', hasAIEnhancement, hasAIEnhancement ? 'Feature found' : 'Feature missing');
+                addTestResult('Google Drive Export', hasGoogleDrive, hasGoogleDrive ? 'Feature found' : 'Feature missing');
+                addTestResult('S3 Export', hasS3Export, hasS3Export ? 'Feature found' : 'Feature missing');
+                addTestResult('Calendar Integration', hasCalendar, hasCalendar ? 'Feature found' : 'Feature missing');
+                addTestResult('Enhanced Focus Types', hasFocusTypes, hasFocusTypes ? 'Feature found' : 'Feature missing');
+                addTestResult('Modal System', hasModals, hasModals ? 'Feature found' : 'Feature missing');
+                
+                logTest('Enhanced features test completed');
+            } catch (error) {
+                addTestResult('Enhanced Features Test', false, `Error: ${error.message}`);
+                logTest(`Error in enhanced features test: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testTemplates() {
+            logTest('Starting templates test...');
+            
+            try {
+                const response = await fetch('script-enhanced-working.js');
+                const scriptContent = await response.text();
+                
+                // Check for specific templates
+                const hasUpsetPricing = scriptContent.includes('upset-pricing');
+                const hasInactiveOnboarding = scriptContent.includes('inactive-onboarding');
+                const hasIncreaseRetention = scriptContent.includes('increase-retention');
+                const hasDriveUpsells = scriptContent.includes('drive-upsells');
+                const hasEnhanceAdoption = scriptContent.includes('enhance-adoption');
+                
+                addTestResult('Upset Pricing Template', hasUpsetPricing, hasUpsetPricing ? 'Template found' : 'Template missing');
+                addTestResult('Inactive Onboarding Template', hasInactiveOnboarding, hasInactiveOnboarding ? 'Template found' : 'Template missing');
+                addTestResult('Increase Retention Outcome', hasIncreaseRetention, hasIncreaseRetention ? 'Outcome found' : 'Outcome missing');
+                addTestResult('Drive Upsells Outcome', hasDriveUpsells, hasDriveUpsells ? 'Outcome found' : 'Outcome missing');
+                addTestResult('Enhance Adoption Outcome', hasEnhanceAdoption, hasEnhanceAdoption ? 'Outcome found' : 'Outcome missing');
+                
+                logTest('Templates test completed');
+            } catch (error) {
+                addTestResult('Templates Test', false, `Error: ${error.message}`);
+                logTest(`Error in templates test: ${error.message}`, 'error');
+            }
+        }
+        
+        // Auto-run tests on page load
+        window.addEventListener('load', () => {
+            logTest('Test page loaded successfully');
+            logTest('Ready to run tests - click the test buttons above');
+        });
+    </script>
+</body>
+</html> 

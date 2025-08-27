@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Empathy-Powered Playbook Generator</title>
+    <link rel="stylesheet" href="styles-new.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="header-icon">🛡️</div>
+                    <h1 class="header-title">Empathy-Powered Playbook Generator</h1>
+                </div>
+                <div class="header-right">
+                    <button class="help-btn" id="helpBtn" title="Show Tutorial">❓</button>
+                    <div class="theme-toggle">🌙</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Generated Response Section -->
+            <section class="response-section">
+                <div class="section-header">
+                    <div class="section-icon">📄</div>
+                    <h2>Generated Response</h2>
+                </div>
+                
+                <!-- Mode Tabs -->
+                <div class="mode-tabs">
+                    <button class="mode-tab-btn active" data-mode="single">🎯 Single Response</button>
+                    <button class="mode-tab-btn" data-mode="success">📈 Success Plan</button>
+                </div>
+
+                <!-- Single Response Mode -->
+                <div class="response-mode" id="single-mode">
+                    <!-- Response Type Tabs -->
+                    <div class="response-tabs">
+                        <button class="tab-btn active" data-tab="email">
+                            <span class="tab-icon">📧</span>
+                            Email
+                        </button>
+                        <button class="tab-btn" data-tab="call">
+                            <span class="tab-icon">📞</span>
+                            Call
+                        </button>
+                        <button class="tab-btn" data-tab="nudge">
+                            <span class="tab-icon">💬</span>
+                            Nudge
+                        </button>
+                    </div>
+
+                    <!-- Email Response -->
+                    <div class="response-content" id="email-content">
+                        <div class="response-actions">
+                            <div class="response-label">📧 Email Draft</div>
+                            <div class="response-buttons">
+                                <button class="response-btn" id="copyEmail">📋 Copy</button>
+                                <button class="response-btn" id="downloadEmail">💾 Download</button>
+                                <button class="response-btn" id="calendarEmail">📅 Calendar</button>
+                                <button class="response-btn" id="driveEmail">☁️ Drive</button>
+                                <button class="response-btn primary" id="enhanceEmail">🚀 AI Enhance</button>
+                            </div>
+                        </div>
+
+                        <div class="response-output" id="emailOutput">
+                            <div class="placeholder">
+                                <p>Select a scenario and click "Generate Playbook" to see your personalized response.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Call Response -->
+                    <div class="response-content hidden" id="call-content">
+                        <div class="response-actions">
+                            <div class="response-label">� Call Script</div>
+                            <div class="response-buttons">
+                                <button class="response-btn" id="copyCall">📋 Copy</button>
+                                <button class="response-btn" id="downloadCall">💾 Download</button>
+                                <button class="response-btn primary" id="enhanceCall">🚀 AI Enhance</button>
+                            </div>
+                        </div>
+
+                        <div class="response-output" id="callOutput">
+                            <div class="placeholder">
+                                <p>Select a scenario and click "Generate Playbook" to see your personalized response.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nudge Response -->
+                    <div class="response-content hidden" id="nudge-content">
+                        <div class="response-actions">
+                            <div class="response-label">💬 In-App Nudge</div>
+                            <div class="response-buttons">
+                                <button class="response-btn" id="copyNudge">📋 Copy</button>
+                                <button class="response-btn" id="downloadNudge">💾 Download</button>
+                                <button class="response-btn primary" id="enhanceNudge">🚀 AI Enhance</button>
+                            </div>
+                        </div>
+
+                        <div class="response-output" id="nudgeOutput">
+                            <div class="placeholder">
+                                <p>Select a scenario and click "Generate Playbook" to see your personalized response.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Success Plan Mode -->
+                <div class="response-mode hidden" id="success-mode">
+                    <div class="success-plan-header">
+                        <div class="response-label">📈 Customer Success Plan</div>
+                        <div class="response-buttons">
+                            <button class="response-btn" id="copyPlan">📋 Copy Plan</button>
+                            <button class="response-btn" id="downloadPlan">💾 Download Plan</button>
+                            <button class="response-btn" id="timelineView">📅 Timeline View</button>
+                            <button class="response-btn" id="csvExport" title="Export as actionable task list for project management tools (Asana, Trello, Monday.com)">📊 Task CSV</button>
+                            <button class="response-btn" id="s3Upload">☁️ S3 Upload</button>
+                        </div>
+                    </div>
+
+                    <div class="success-plan-content">
+                        <div class="plan-summary">
+                            <h4>📋 Plan Summary</h4>
+                            <div id="planSummaryContent">
+                                Generate a success plan to see the overview and timeline.
+                            </div>
+                        </div>
+
+                        <div class="communication-sequence">
+                            <h4>🎯 Communication Sequence</h4>
+                            <div id="sequenceContent">
+                                Select a customer outcome and generate a success plan to see the detailed communication sequence.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Scenario & Settings Section -->
+            <section class="settings-section">
+                <div class="section-header">
+                    <div class="section-icon">📋</div>
+                    <h2>Scenario & Settings</h2>
+                </div>
+                
+                <div class="settings-content">
+                    <!-- Customer Scenario -->
+                    <div class="form-group">
+                        <label class="form-label">Customer Scenario</label>
+                        <select id="scenario" class="form-select">
+                            <option value="">Select a scenario...</option>
+                            <optgroup label="📞 Core Customer Support">
+                                <option value="upset-pricing">😤 Upset about pricing</option>
+                                <option value="inactive-onboarding">😴 Inactive post-onboarding</option>
+                                <option value="confused-feature">🤔 Confused about feature</option>
+                                <option value="ready-upsell">💎 Ready for upsell</option>
+                                <option value="negative-feedback">😞 Negative feedback response</option>
+                            </optgroup>
+                            <optgroup label="🔧 Technical & Support">
+                                <option value="technical-issue">⚠️ Technical issue or bug</option>
+                                <option value="integration-question">🔗 Integration questions</option>
+                                <option value="performance-concern">⚡ Performance concerns</option>
+                            </optgroup>
+                            <optgroup label="💼 Account & Business">
+                                <option value="renewal-discussion">🔄 Renewal discussion</option>
+                                <option value="billing-inquiry">💳 Billing inquiry</option>
+                            </optgroup>
+                            <optgroup label="📊 Data & Migration">
+                                <option value="data-migration">📦 Data migration needs</option>
+                                <option value="api-documentation">📚 API documentation help</option>
+                            </optgroup>
+                            <optgroup label="🏆 Strategy & Competition">
+                                <option value="competitive-concern">🥊 Competitive comparison</option>
+                                <option value="compliance-requirement">📋 Compliance requirements</option>
+                                <option value="training-request">🎓 Training request</option>
+                            </optgroup>
+                            <optgroup label="🎯 Custom Scenarios" id="customScenariosGroup">
+                                <!-- Custom scenarios will be populated here -->
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <!-- Empathy Level -->
+                    <div class="form-group">
+                        <div class="slider-header">
+                            <span class="slider-emoji">😊</span>
+                            <span class="slider-label">Empathy Level: <span id="empathyValue">5</span></span>
+                        </div>
+                        <div class="slider-description">(1=Formal, 10=Very Warm)</div>
+                        <div class="slider-container">
+                            <input type="range" id="empathySlider" class="form-slider empathy-slider" min="1" max="10" value="5">
+                            <div class="slider-labels">
+                                <span>😐 Formal</span>
+                                <span>😊 Empathetic</span>
+                                <span>🤗 Very Warm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Urgency Level -->
+                    <div class="form-group">
+                        <div class="slider-header">
+                            <span class="slider-emoji">⚡</span>
+                            <span class="slider-label">Urgency Level: <span id="urgencyValue">5</span></span>
+                        </div>
+                        <div class="slider-description">(1=Casual, 10=High Priority)</div>
+                        <div class="slider-container">
+                            <input type="range" id="urgencySlider" class="form-slider urgency-slider" min="1" max="10" value="5">
+                            <div class="slider-labels">
+                                <span>🐌 Casual</span>
+                                <span>⏰ Moderate</span>
+                                <span>🚨 Very Urgent</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Customer Segment -->
+                    <div class="form-group">
+                        <label class="form-label">Customer Segment</label>
+                        <select id="csTier" class="form-select">
+                            <option value="smb">SMB (Small Business)</option>
+                            <option value="enterprise">Enterprise</option>
+                            <option value="individual">Individual</option>
+                        </select>
+                    </div>
+
+                    <!-- Product Value Focus -->
+                    <div class="form-group">
+                        <label class="form-label">Product Value Focus</label>
+                        <div class="focus-items">
+                            <div class="focus-item" data-focus="roi">
+                                <span class="focus-icon">💰</span>
+                                <span class="focus-text">ROI & Cost Savings</span>
+                            </div>
+                            <div class="focus-item" data-focus="simplicity">
+                                <span class="focus-icon">⚡</span>
+                                <span class="focus-text">Simplicity & Ease</span>
+                            </div>
+                            <div class="focus-item" data-focus="support">
+                                <span class="focus-icon">🤝</span>
+                                <span class="focus-text">Support & Success</span>
+                            </div>
+                            <div class="focus-item" data-focus="integrations">
+                                <span class="focus-icon">🔗</span>
+                                <span class="focus-text">Integrations & Scale</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Customer Success Outcome -->
+                    <div class="form-group">
+                        <label class="form-label">🎯 Customer Success Outcome</label>
+                        <select id="successOutcome" class="form-select">
+                            <option value="">Select desired outcome...</option>
+                            <option value="retention">Improve Retention</option>
+                            <option value="expansion">Drive Expansion</option>
+                            <option value="satisfaction">Increase Satisfaction</option>
+                            <option value="adoption">Boost Adoption</option>
+                            <option value="renewal">Secure Renewal</option>
+                        </select>
+                    </div>
+
+                    <!-- Plan Duration -->
+                    <div class="form-group">
+                        <label class="form-label">📅 Plan Duration</label>
+                        <select id="planDuration" class="form-select">
+                            <option value="30">30 Days (Standard)</option>
+                            <option value="60">60 Days (Extended)</option>
+                            <option value="90">90 Days (Comprehensive)</option>
+                        </select>
+                    </div>
+
+                    <!-- Communication Style -->
+                    <div class="form-group">
+                        <label class="form-label">💬 Communication Style</label>
+                        <select id="commStyle" class="form-select">
+                            <option value="standard">Standard (3-weekly with key milestones)</option>
+                            <option value="frequent">Frequent (Weekly check-ins)</option>
+                            <option value="minimal">Minimal (Monthly updates)</option>
+                        </select>
+                    </div>
+
+                    <!-- Generate Button -->
+                    <button id="generateBtn" class="generate-btn">
+                        <span class="generate-icon">⚡</span>
+                        Generate Success Plan
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-left">
+                    <span class="footer-icon">💡</span>
+                    <span class="footer-text">Tip: Adjust empathy and urgency levels to see how tone changes across different communication channels.</span>
+                    <div id="importedDataIndicator" class="imported-data-indicator hidden">
+                        <span class="indicator-icon">📥</span>
+                        <span class="indicator-text">Using imported customer data</span>
+                    </div>
+                </div>
+                <div class="footer-right">
+                    <button class="footer-btn" id="resetAllBtn">� Reset All</button>
+                    <button class="footer-btn" id="exportAllBtn" title="Export complete playbook in multiple formats (CSV, JSON, TXT)">📦 Export All</button>
+                    <button class="footer-btn" id="importDataBtn">� Import Data</button>
+                    <button class="footer-btn" id="settingsBtn">⚙️ Settings</button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Custom Scenario Builder Modal -->
+    <div id="scenarioBuilderModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🎯 Custom Scenario Builder</h3>
+                <button class="modal-close" id="closeScenarioBuilder">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="scenarioName">Scenario Name</label>
+                    <input type="text" id="scenarioName" class="form-input" placeholder="Enter scenario name...">
+                </div>
+
+                <div class="form-group">
+                    <label for="scenarioCategory">Category</label>
+                    <select id="scenarioCategory" class="form-select">
+                        <option value="support">Customer Support</option>
+                        <option value="sales">Sales & Upselling</option>
+                        <option value="enterprise">Enterprise</option>
+                        <option value="technical">Technical</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="scenarioDescription">Description</label>
+                    <textarea id="scenarioDescription" class="form-textarea" placeholder="Describe this scenario..."></textarea>
+                </div>
+
+                <div class="template-builder">
+                    <h4>Template Structure</h4>
+                    <div class="template-section">
+                        <label>📧 Email Template</label>
+                        <textarea id="emailTemplate" class="form-textarea" placeholder="Enter email template..."></textarea>
+                    </div>
+                    <div class="template-section">
+                        <label>📞 Call Template</label>
+                        <textarea id="callTemplate" class="form-textarea" placeholder="Enter call template..."></textarea>
+                    </div>
+                    <div class="template-section">
+                        <label>💬 Nudge Template</label>
+                        <textarea id="nudgeTemplate" class="form-textarea" placeholder="Enter nudge template..."></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="saveScenario">💾 Save Scenario</button>
+                <button class="btn-primary" id="testScenario">🧪 Test Scenario</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>⚙️ Settings</h3>
+                <button class="modal-close" id="closeSettings">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <h4>🔑 API Configuration</h4>
+                    <div class="form-group">
+                        <label for="openaiKey">OpenAI API Key</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="password" id="openaiKey" class="form-input" placeholder="sk-..." style="flex: 1;">
+                            <button type="button" id="testApiKey" class="btn-secondary" style="white-space: nowrap;">🧪 Test</button>
+                        </div>
+                        <small style="color: #6b7280; font-size: 12px; margin-top: 4px; display: block;">
+                            Get your API key from <a href="https://platform.openai.com/api-keys" target="_blank" style="color: #3b82f6;">OpenAI Platform</a>
+                        </small>
+                    </div>
+                    <div class="form-group">
+                        <label for="googleClientId">Google Client ID</label>
+                        <input type="text" id="googleClientId" class="form-input" placeholder="your-client-id.apps.googleusercontent.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="awsAccessKey">AWS Access Key</label>
+                        <input type="password" id="awsAccessKey" class="form-input" placeholder="AKIA...">
+                    </div>
+                    <div class="form-group">
+                        <label for="awsSecretKey">AWS Secret Key</label>
+                        <input type="password" id="awsSecretKey" class="form-input" placeholder="...">
+                    </div>
+                    <div class="form-group">
+                        <label for="s3Bucket">S3 Bucket Name</label>
+                        <input type="text" id="s3Bucket" class="form-input" placeholder="my-bucket-name">
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h4>🎨 Appearance</h4>
+                    <div class="form-group">
+                        <label for="defaultTheme">Default Theme</label>
+                        <select id="defaultTheme" class="form-select">
+                            <option value="light">Light</option>
+                            <option value="dark">Dark</option>
+                            <option value="auto">Auto (System)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="settings-section">
+                    <h4>📊 Export Options</h4>
+                    <div class="checkbox-group">
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="autoSave">
+                            <span class="checkmark">💾</span>
+                            Auto-save generated content
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="enableAnalytics">
+                            <span class="checkmark">📈</span>
+                            Enable usage analytics
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="resetSettings">🔄 Reset to Defaults</button>
+                <button class="btn-primary" id="saveSettings">💾 Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Enhancement Modal -->
+    <div id="aiEnhanceModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🚀 AI Enhancement</h3>
+                <button class="modal-close" id="closeAIEnhance">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Context Indicator -->
+                <div id="aiContextIndicator" class="ai-context-indicator hidden">
+                    <div class="context-header">
+                        <span class="context-icon">🧠</span>
+                        <span class="context-title">AI Enhancement with Customer Context</span>
+                    </div>
+                    <div class="context-details" id="aiContextDetails">
+                        <!-- Dynamic context details will be inserted here -->
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="enhancementType">Enhancement Type</label>
+                    <select id="enhancementType" class="form-select">
+                        <option value="tone">Adjust Tone</option>
+                        <option value="clarity">Improve Clarity</option>
+                        <option value="professional">Make More Professional</option>
+                        <option value="empathetic">Make More Empathetic</option>
+                        <option value="actionable">Make More Actionable</option>
+                        <option value="variations">Generate Variations</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="targetLanguage">Target Language</label>
+                    <select id="targetLanguage" class="form-select">
+                        <option value="en">English</option>
+                        <option value="es">Spanish</option>
+                        <option value="fr">French</option>
+                        <option value="de">German</option>
+                        <option value="it">Italian</option>
+                        <option value="pt">Portuguese</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="enhancementContent">Content to Enhance</label>
+                    <textarea id="enhancementContent" class="form-textarea" placeholder="Paste content to enhance..."></textarea>
+                </div>
+
+                <!-- Context Preview (collapsible) -->
+                <div id="contextPreviewSection" class="context-preview-section hidden">
+                    <div class="context-preview-header" id="contextPreviewToggle">
+                        <span class="preview-icon">🔍</span>
+                        <span class="preview-title">Preview AI Context</span>
+                        <span class="preview-arrow">▼</span>
+                    </div>
+                    <div class="context-preview-content hidden" id="contextPreviewContent">
+                        <div class="preview-note">
+                            This is the context that will be sent to the AI to enhance your content:
+                        </div>
+                        <pre id="contextPreviewText" class="context-preview-text"></pre>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancelEnhancement">❌ Cancel</button>
+                <button class="btn-secondary" id="chatgptDirect" title="Open ChatGPT with your content and customer context copied to clipboard for easy pasting">💬 ChatGPT Direct</button>
+                <button class="btn-primary" id="enhanceContent">🚀 Enhance Content</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Data Modal -->
+    <div id="importDataModal" class="modal hidden">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3>📥 Import Customer Data</h3>
+                <button class="modal-close" id="closeImportData">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Tab Navigation -->
+                <div class="tab-nav" style="margin-bottom: 20px;">
+                    <button class="tab-btn active" data-tab="text-import">📝 Paste Text</button>
+                    <button class="tab-btn" data-tab="csv-import">📊 Upload CSV</button>
+                </div>
+
+                <!-- Text Import Tab -->
+                <div id="text-import-content" class="tab-content">
+                    <div class="form-group">
+                        <label for="importedText">Paste Previous Communications</label>
+                        <textarea
+                            id="importedText"
+                            class="form-textarea"
+                            rows="10"
+                            placeholder="Paste email threads, chat logs, support tickets, or any customer communication history here...
+
+Example:
+From: customer@company.com
+Subject: Billing Question - Urgent
+Date: 2024-01-15
+
+Hi Support Team,
+I'm confused about the charges on my latest invoice. The pricing seems higher than expected and I need clarification on what services are included...
+
+---
+
+From: support@yourcompany.com
+Subject: Re: Billing Question - Urgent
+Date: 2024-01-15
+
+Hi John,
+Thank you for reaching out about your billing concerns. I understand this can be frustrating..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="autoAnalyzeText" checked>
+                            Automatically analyze sentiment and extract context
+                        </label>
+                    </div>
+                </div>
+
+                <!-- CSV Import Tab -->
+                <div id="csv-import-content" class="tab-content hidden">
+                    <div class="form-group">
+                        <label for="csvFileInput">Upload CSV File</label>
+                        <input type="file" id="csvFileInput" accept=".csv" class="form-input">
+                        <small class="form-help">
+                            Supported formats: CSV files with headers like Date, Type, Subject, Content, Sentiment, Status, Customer_Name, etc.
+                        </small>
+                    </div>
+
+                    <div id="csvPreview" class="hidden" style="margin-top: 20px;">
+                        <h4>CSV Preview & Column Mapping</h4>
+                        <div id="csvPreviewTable"></div>
+
+                        <div class="form-group" style="margin-top: 15px;">
+                            <label>Map CSV Columns:</label>
+                            <div class="column-mapping" id="columnMapping">
+                                <!-- Dynamic column mapping will be inserted here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Preview Section -->
+                <div id="dataPreview" class="hidden" style="margin-top: 20px; padding: 15px; background: #f8fafc; border-radius: 6px;">
+                    <h4>📊 Extracted Context Preview</h4>
+                    <div id="extractedContext">
+                        <!-- Parsed data will be shown here -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-secondary" id="clearImportData">Clear Data</button>
+                <button class="btn-secondary" id="previewImportData">Preview Analysis</button>
+                <button class="btn-primary" id="applyImportData">Apply to Generator</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script-new.js"></script>
+</body>
+</html>
